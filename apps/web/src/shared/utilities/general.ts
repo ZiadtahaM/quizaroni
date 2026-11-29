@@ -53,8 +53,9 @@ export const downloadFile = (
     anchor.href = url;
     anchor.click();
     anchor.remove();
-    // Revoke on the next tick so the browser has started the download first.
-    setTimeout(() => window.URL.revokeObjectURL(url), 0);
+    // Some browsers read the blob asynchronously after click(), so revoking
+    // on the next tick can cancel a large download. Wait well past that.
+    setTimeout(() => window.URL.revokeObjectURL(url), 10_000);
 };
 
 export const downloadObjectAsJSON = (data: JsonValue, fileName: string) => {

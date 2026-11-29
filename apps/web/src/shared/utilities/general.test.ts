@@ -61,6 +61,8 @@ describe('downloadFile', () => {
 
         expect(create).toHaveBeenCalledTimes(1);
         expect(click).toHaveBeenCalledTimes(1);
+        vi.advanceTimersByTime(1_000);
+        expect(revoke).not.toHaveBeenCalled();
         vi.runAllTimers();
         expect(revoke).toHaveBeenCalledWith('blob:test-url');
     });
