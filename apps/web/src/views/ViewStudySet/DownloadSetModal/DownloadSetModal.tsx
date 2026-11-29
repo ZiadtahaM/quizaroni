@@ -56,7 +56,7 @@ const DownloadSetModal = ({ open, onClose, studyset }: Props) => {
         const fileName = `${customFileName || title + '_Studyset'}.${fileExtension}`;
         const downloadTimestamp = new Date().toLocaleString().replace(',', '');
 
-        let blobData: any = null;
+        let blobData: string;
 
         const metadata = {
             title,
@@ -216,7 +216,7 @@ const DownloadSetModal = ({ open, onClose, studyset }: Props) => {
                 break;
             }
             default:
-                break;
+                return;
         }
 
         downloadFile(

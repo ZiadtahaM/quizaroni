@@ -1,4 +1,8 @@
-import { PreferredDateFormat, PreferredTimeFormat } from 'shared/types';
+import {
+    JsonValue,
+    PreferredDateFormat,
+    PreferredTimeFormat,
+} from 'shared/types';
 import { DATE_FORMATS, TIME_FORMATS } from '../constants';
 
 export const getFormattedTimestamp = (): string => {
@@ -53,7 +57,7 @@ export const downloadFile = (
     setTimeout(() => window.URL.revokeObjectURL(url), 0);
 };
 
-export const downloadObjectAsJSON = (data: object, fileName: string) => {
+export const downloadObjectAsJSON = (data: JsonValue, fileName: string) => {
     downloadFile(JSON.stringify(data, null, 4), fileName, 'application/json');
 };
 

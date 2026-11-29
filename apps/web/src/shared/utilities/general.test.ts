@@ -33,13 +33,23 @@ describe('downloadFile', () => {
     afterEach(() => {
         vi.useRealTimers();
         vi.restoreAllMocks();
+        vi.unstubAllGlobals();
     });
 
+    // jsdom has no createObjectURL. Subclassing keeps `new URL()` working.
     const stubUrl = () => {
         const create = vi.fn(() => 'blob:test-url');
         const revoke = vi.fn();
-        vi.stubGlobal('URL', { createObjectURL: create, revokeObjectURL: revoke });
-        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        vi.stubGlobal(
+            'URL',
+            class extends URL {
+                static override createObjectURL = create;
+                static override revokeObjectURL = revoke;
+            }
+        );
+        const click = vi
+            .spyOn(HTMLAnchorElement.prototype, 'click')
+            .mockImplementation(() => {});
         return { create, revoke, click };
     };
 
