@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>quizaroni</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>quizaroni</h1>
+<p class="desc">Flashcard &amp; quiz study app — React frontend + serverless AWS backend (Lambda, Dy</p>
+<div class="forknote">This is a fork of <a href="https://github.com/yusufaf/quizaroni">yusufaf/quizaroni</a>, kept for reference and contributions. It is not an original project.</div>
+<article><p align="center">
+  <a target="_blank" rel="noopener noreferrer" href="./logo.png"><img src="./logo.png" width="128" alt="Quizaroni Logo" style="max-width: 100%;"></a>
+</p>
+<h1>Quizaroni</h1>
+<p>Turn any topic into flashcards you'll actually enjoy studying, with five study<br>
+modes, real spaced repetition, offline access, and public sharing. Free.</p>
+<p><strong>Try it: <a href="https://quizaroni.yusufaf.dev" rel="nofollow">quizaroni.yusufaf.dev</a></strong></p>
+<p><a target="_blank" rel="noopener noreferrer" href="./apps/web/public/og-image.png"><img src="./apps/web/public/og-image.png" alt="Quizaroni landing page" style="max-width: 100%;"></a></p>
+<h2>Development</h2>
+<p>A React PWA and a self-hostable Bun server, in a <strong>pnpm monorepo</strong>:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Workspace</th>
+<th>Path</th>
+<th>Stack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frontend</td>
+<td><code class="notranslate">apps/web</code></td>
+<td>React 18 · TypeScript · Vite+ · Material UI · PWA</td>
+</tr>
+<tr>
+<td>Server</td>
+<td><code class="notranslate">apps/server</code></td>
+<td>Bun · Hono · SQLite (Drizzle) · better-auth</td>
+</tr>
+<tr>
+<td>Shared types</td>
+<td><code class="notranslate">packages/shared-types</code></td>
+<td>Domain types and constants used by both apps</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h3>Architecture</h3>
+<pre class="notranslate"><code class="notranslate"> Browser (React PWA, offline cache in IndexedDB)
+        │  same origin, session cookie
+        ▼
+ quizaroni-server (Bun + Hono)
+   ├── serves the built web app
+   └── /api ──► SQLite database   ┐
+            ──► uploaded files    ┘ both in the data directory
+</code></pre>
+<p>One process serves the app and the API. Releases ship it as standalone<br>
+binaries (with the web app built in) and as the <code class="notranslate">ghcr.io/yusufaf/quizaroni</code><br>
+image; <code class="notranslate">docker-compose.yml</code> at the root runs that image.</p>
+<h3>Quick start</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">pnpm install
+
+<span class="pl-c"><span class="pl-c">#</span> Develop: the server on :8080, the web dev server on :3000 proxying /api to it</span>
+pnpm dev:server
+pnpm dev:web                       <span class="pl-c"><span class="pl-c">#</span> http://127.0.0.1:3000</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Or run the built app from the server alone</span>
+pnpm build:web <span class="pl-k">&amp;&amp;</span> pnpm start:server   <span class="pl-c"><span class="pl-c">#</span> http://127.0.0.1:8080</span></pre></div>
+<p>On first start the server prints a setup token. Open<br>
+<code class="notranslate">http://127.0.0.1:8080/setup</code> to create the admin account; the dev proxy<br>
+forwards only <code class="notranslate">/api</code>. <code class="notranslate">dev:server</code> keeps its data in <code class="notranslate">apps/server/data/</code>.</p>
+<h3>Configuration</h3>
+<p>The server takes flags or the matching <code class="notranslate">QZ_*</code> environment variables (port,<br>
+data directory, public URL, SMTP, Google/GitHub sign-in, ...). To list them,<br>
+run a release binary with <code class="notranslate">--help</code>, or <code class="notranslate">bun src/index.ts --help</code> from<br>
+<code class="notranslate">apps/server</code>.</p>
+<p>No secrets are committed. <code class="notranslate">apps/web/.env.example</code> lists the optional build-time<br>
+flags. <code class="notranslate">deploy/hosted/</code> holds the Compose file, Caddyfile and <code class="notranslate">.env.example</code><br>
+for the hosted instance at quizaroni.yusufaf.dev.</p>
+<h3>Repo scripts</h3>
+<p>Run from the root:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">pnpm dev:web</code></td>
+<td>Start the frontend dev server</td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm dev:server</code></td>
+<td>Start the server in watch mode for the dev frontend</td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm build:web</code></td>
+<td>Build the web app into <code class="notranslate">apps/web/dist</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm start:server</code></td>
+<td>Start the server, serving <code class="notranslate">apps/web/dist</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm build:binary</code></td>
+<td>Build the standalone server binaries</td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm build</code></td>
+<td>Build all workspaces</td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm typecheck</code></td>
+<td>Type-check the frontend and the server</td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm test</code></td>
+<td>Run tests across workspaces</td>
+</tr>
+<tr>
+<td><code class="notranslate">pnpm test:smoke</code></td>
+<td>Smoke-test the built app in a browser</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>Contributing</h2>
+<p>See <a href="./CONTRIBUTING.md">CONTRIBUTING.md</a>. Commits follow<br>
+<a href="https://www.conventionalcommits.org/" rel="nofollow">Conventional Commits</a>; releases are<br>
+automated with release-please.</p>
+<h2>Security</h2>
+<p>Found a vulnerability or a committed secret? See <a href="./SECURITY.md">SECURITY.md</a>.</p>
+<h2>License</h2>
+<p><a href="./LICENSE">MIT</a> © 2026 Yusuf Afzal</p></article>
+<footer><a href="https://github.com/ZiadtahaM/quizaroni">View on GitHub</a></footer>
+</main></body></html>
